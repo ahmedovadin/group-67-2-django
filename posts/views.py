@@ -6,3 +6,12 @@ from django.http.response import HttpResponse
 
 def hello_world(request: HttpRequest):
     return HttpResponse("<h1>Hello World!</h1>")
+
+
+def me(request: HttpRequest):
+    name = request.GET.get('name')
+
+    if not name:
+        name = 'John'
+
+    return HttpResponse(f"<h1>Hello {name}!</h1>")
