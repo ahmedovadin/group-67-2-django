@@ -19,6 +19,6 @@ def me(request: HttpRequest):
     return HttpResponse(f"<h1>Hello {name}!</h1>")
 
 def post_list(request: HttpRequest):
-    posts = Post.objects.all()
+    posts = Post.objects.filter(is_active=True)
 
     return render(request, "posts.html", {"posts": posts})
