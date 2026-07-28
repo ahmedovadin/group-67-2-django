@@ -2,6 +2,8 @@ from django.http import HttpRequest
 from django.shortcuts import render
 from django.http.response import HttpResponse
 
+from posts.models import Post
+
 # Create your views here.
 
 def hello_world(request: HttpRequest):
@@ -15,3 +17,8 @@ def me(request: HttpRequest):
         name = 'John'
 
     return HttpResponse(f"<h1>Hello {name}!</h1>")
+
+def post_list(request: HttpRequest):
+    posts = Post.objects.all()
+
+    return render(request, "posts.html", {"posts": posts})
