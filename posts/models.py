@@ -7,6 +7,7 @@ class Post(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
+    image = models.ImageField(null=True, upload_to="posts/")
 
 # Create your models here.
 # C-R-U-D
