@@ -19,7 +19,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from posts.views import hello_world, me, post_detail, post_list
+from posts.views import hello_world, me, post_detail, post_list, create_post
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,6 +27,7 @@ urlpatterns = [
     path('me/', me),
     path('posts/', post_list, name='post_list'),
     path('posts/<int:id>/', post_detail, name='post_detail'),
+    path('posts/create/', create_post, name='post_create'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
