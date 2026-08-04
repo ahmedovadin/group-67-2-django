@@ -2,6 +2,7 @@ from django.db import models
 
 class Category(models.Model):
     name = models.CharField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
 class Tag(models.Model):
     name = models.CharField()

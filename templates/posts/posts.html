@@ -41,6 +41,14 @@
               alt="{{ post.title }}"
             />
           </div>
+
+          <!-- Категория слева сверху -->
+          {% if post.category %}
+            <span class="position-absolute top-0 start-0 m-2 badge bg-primary rounded-pill">
+              {{ post.category.name }}
+            </span>
+          {% endif %}
+
           <span
             class="position-absolute top-0 end-0 m-2 badge bg-dark bg-opacity-50 rounded-pill"
           >

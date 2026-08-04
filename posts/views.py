@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404
 
-from posts.models import Post
+from posts.models import Post, Category
 
 # Create your views here.
 
@@ -34,8 +34,24 @@ def create_post(request: HttpRequest) -> HttpResponse:
         title = request.POST.get('title')
         description = request.POST.get('description')
         image = request.FILES.get('image')
+        category_id = request.POST.get('category')
 
-        post = Post.objects.create(title=title, description=description, image=image)
+        post = Post.objects.create(title=title, description=description, image=image, category_id=category_id)
         return redirect("post_list")
 
-    return render(request, "posts/create_post.html")
+    categories = Category.objects.all()
+
+    return render(request, "posts/create_post.html", {"categories": categories})
+
+def category_list(request: HttpRequest):
+    categories = Category.objects.all().order_by("created_at")
+    return render(request, "categories/categories.html", {"categories": categories})
+
+def create_category(request: HttpRequest) -> HttpResponse:
+    if request.method.lower() == 'post':
+        name = request.POST.get('name')
+
+        category = Category.objects.create(name=name)
+        return redirect("category_list")
+
+    return render(request, "categories/create_category.html")

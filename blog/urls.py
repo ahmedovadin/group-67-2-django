@@ -19,15 +19,17 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from posts.views import hello_world, me, post_detail, post_list, create_post
+from posts.views import hello_world, me, post_detail, post_list, create_post, category_list, create_category
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('hello/', hello_world),
     path('me/', me),
     path('posts/', post_list, name='post_list'),
+    path('categories/', category_list, name='category_list'),
     path('posts/<int:id>/', post_detail, name='post_detail'),
     path('posts/create/', create_post, name='post_create'),
+    path('category/create/', create_category, name='category_create'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

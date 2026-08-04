@@ -71,6 +71,25 @@
               <div class="form-text text-muted">Максимум 200 символов</div>
             </div>
 
+            <!-- Category -->
+            <div class="mb-4">
+              <label for="category" class="form-label fw-semibold text-dark">
+                Категория <span class="text-danger">*</span>
+              </label>
+              <select
+                name="category"
+                id="category"
+                class="form-select form-select-lg rounded-3"
+                required
+              >
+                <option value="">-- Выберите категорию --</option>
+                {% for category in categories %}
+                  <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text text-muted">Выберите одну из доступных категорий</div>
+            </div>
+            
             <!-- Description -->
             <div class="mb-4">
               <label for="description" class="form-label fw-semibold text-dark">

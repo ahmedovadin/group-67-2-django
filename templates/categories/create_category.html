@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}<title>Создать категорию</title>{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-xl-6">
+      <!-- Навигация -->
+      <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{% url 'category_list' %}" class="text-decoration-none">← Все категории</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">Новая категория</li>
+        </ol>
+      </nav>
+
+      <!-- Карточка формы -->
+      <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header bg-primary text-white border-0 rounded-top-4 py-4">
+          <div class="d-flex align-items-center gap-3">
+            <div
+                    class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 56px; height: 56px"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 class="mb-0 fw-bold">Создать категорию</h4>
+              <small class="opacity-75">Заполните поле ниже</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+          <form method="post" action="{% url 'category_create' %}">
+            {% csrf_token %}
+
+            <!-- Name -->
+            <div class="mb-4">
+              <label for="name" class="form-label fw-semibold text-dark">
+                Наименование <span class="text-danger">*</span>
+              </label>
+              <input
+                      type="text"
+                      name="name"
+                      id="name"
+                      class="form-control form-control-lg rounded-3"
+                      placeholder="Введите наименование категории..."
+                      maxlength="200"
+                      required
+              />
+              <div class="form-text text-muted">Максимум 200 символов</div>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="d-flex gap-3 pt-2">
+              <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-semibold flex-grow-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="me-2" viewBox="0 0 16 16">
+                  <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11z"/>
+                </svg>
+                Создать
+              </button>
+              <a href="{% url 'category_list' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                Отмена
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    border-color: #86b7fe;
+  }
+  .rounded-top-4 {
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
+  }
+</style>
+{% endblock %}
