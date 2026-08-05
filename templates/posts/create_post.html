@@ -66,30 +66,37 @@
                 class="form-control form-control-lg rounded-3"
                 placeholder="Введите заголовок поста..."
                 maxlength="200"
+                value="{{ form.title.value|default_if_none:'' }}"
                 required
               />
-              <div class="form-text text-muted">Максимум 200 символов</div>
+              {% if form.title.errors %}
+                <div class="invalid-feedback">
+                  {% for error in form.title.errors %}{{ error }}{% endfor %}
+                </div>
+              {% else %}
+                <div class="form-text text-muted">Максимум 200 символов</div>
+              {% endif %}
             </div>
-
             <!-- Category -->
             <div class="mb-4">
               <label for="category" class="form-label fw-semibold text-dark">
                 Категория <span class="text-danger">*</span>
               </label>
               <select
-                name="category"
-                id="category"
-                class="form-select form-select-lg rounded-3"
-                required
+                      name="category"
+                      id="category"
+                      class="form-select form-select-lg rounded-3"
+                      required
               >
                 <option value="">-- Выберите категорию --</option>
                 {% for category in categories %}
-                  <option value="{{ category.id }}">{{ category.name }}</option>
+                <option value="{{ category.id }}">{{ category.name }}</option>
                 {% endfor %}
               </select>
               <div class="form-text text-muted">Выберите одну из доступных категорий</div>
             </div>
-            
+
+
             <!-- Description -->
             <div class="mb-4">
               <label for="description" class="form-label fw-semibold text-dark">
@@ -102,7 +109,12 @@
                 rows="6"
                 placeholder="Расскажите о чём ваш пост..."
                 required
-              ></textarea>
+              >{{ form.description.value|default_if_none:'' }}</textarea>
+              {% if form.description.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.description.errors %}{{ error }}{% endfor %}
+              </div>
+              {% endif %}
               <div class="d-flex justify-content-between mt-1">
                 <div class="form-text text-muted">
                   Поддерживаются переносы строк
@@ -118,7 +130,7 @@
               >
 
               <div
-                class="file-upload-wrapper position-relative rounded-3 border-2 border-dashed p-4 text-center"
+                class="file-upload-wrapper position-relative rounded-3 border-2 border-dashed p-4 text-center {% if form.image.errors %}border-danger{% endif %}"
                 id="dropZone"
                 style="
                   border-style: dashed;
@@ -201,6 +213,11 @@
                   </button>
                 </div>
               </div>
+              {% if form.image.errors %}
+              <div class="text-danger small mt-1">
+                {% for error in form.image.errors %}{{ error }}{% endfor %}
+              </div>
+              {% endif %}
             </div>
 
             <!-- Кнопки -->
@@ -237,6 +254,49 @@
   </div>
 </div>
 
+<!-- Модальное окно ошибок -->
+{% if form.errors %}
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger text-white border-0 py-3">
+          <h5 class="modal-title d-flex align-items-center gap-2 fw-semibold" id="errorModalLabel">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
+              <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            </svg>
+            Ошибка сохранения поста
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-secondary mb-3">Пожалуйста, исправьте следующие ошибки в форме:</p>
+
+          <ul class="list-group list-group-flush border rounded-3 overflow-hidden">
+            {% if form.non_field_errors %}
+              {% for error in form.non_field_errors %}
+                <li class="list-group-item list-group-item-danger text-danger">
+                  <strong>Ошибка:</strong> {{ error }}
+                </li>
+              {% endfor %}
+            {% endif %}
+
+            {% for field in form %}
+              {% for error in field.errors %}
+              <li class="list-group-item list-group-item-light text-dark">
+                <strong class="text-danger">{{ field.label }}:</strong> {{ error }}
+              </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="modal-footer bg-light border-0">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Понятно</button>
+        </div>
+      </div>
+    </div>
+</div>
+{% endif %}
+
 <style>
   .file-upload-wrapper:hover {
     border-color: #0d6efd !important;
@@ -258,12 +318,24 @@
 </style>
 
 <script>
+  // Инициализация модального окна ошибок при загрузке, если есть ошибки
+  {% if form.errors %}
+  document.addEventListener('DOMContentLoaded', () => {
+    const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+    errorModal.show();
+  });
+  {% endif %}
+
   // Счётчик символов
   const descField = document.getElementById("description");
   const descCounter = document.getElementById("descCounter");
-  descField.addEventListener("input", () => {
-    descCounter.textContent = descField.value.length + " символов";
-  });
+
+  function updateCounter() {
+    descCounter.textContent = descField.value.length + ' символов';
+  }
+
+  descField.addEventListener("input", updateCounter);
+  updateCounter();
 
   // Drag & drop + preview
   const dropZone = document.getElementById("dropZone");

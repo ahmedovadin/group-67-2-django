@@ -1,8 +1,8 @@
 from django.http import HttpRequest
-from django.shortcuts import render, redirect
 from django.http.response import HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render, redirect
 
+from posts.forms import PostForm
 from posts.models import Post, Category
 
 # Create your views here.
@@ -20,7 +20,7 @@ def me(request: HttpRequest):
     return HttpResponse(f"<h1>Hello {name}!</h1>")
 
 def post_list(request: HttpRequest):
-    posts = Post.objects.filter(is_active=True).order_by("created_at")
+    posts = Post.objects.filter(is_active=True).order_by("-created_at")
 
     return render(request, "posts/posts.html", {"posts": posts})
 
@@ -30,18 +30,18 @@ def post_detail(request: HttpRequest, id: int) -> HttpResponse:
     return render(request, "posts/post_detail.html", {"post": post})
 
 def create_post(request: HttpRequest) -> HttpResponse:
-    if request.method.lower() == 'post':
-        title = request.POST.get('title')
-        description = request.POST.get('description')
-        image = request.FILES.get('image')
-        category_id = request.POST.get('category')
+    form = PostForm()
 
-        post = Post.objects.create(title=title, description=description, image=image, category_id=category_id)
-        return redirect("post_list")
+    if request.method.lower() == 'post': # type: ignore
+        form = PostForm(request.POST, request.FILES)
+
+        if form.is_valid():
+            form.instance.save()
+            return redirect("post_list")
 
     categories = Category.objects.all()
 
-    return render(request, "posts/create_post.html", {"categories": categories})
+    return render(request, "posts/create_post.html", context={"categories": categories, "form": form})
 
 def category_list(request: HttpRequest):
     categories = Category.objects.all().order_by("created_at")
