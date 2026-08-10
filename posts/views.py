@@ -2,7 +2,7 @@ from django.http import HttpRequest
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
 
-from posts.forms import PostForm
+from posts.forms import PostForm, CategoryForm
 from posts.models import Post, Category
 
 # Create your views here.
@@ -49,9 +49,9 @@ def category_list(request: HttpRequest):
 
 def create_category(request: HttpRequest) -> HttpResponse:
     if request.method.lower() == 'post':
-        name = request.POST.get('name')
-
-        category = Category.objects.create(name=name)
-        return redirect("category_list")
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.instance.save()
+            return redirect("category_list")
 
     return render(request, "categories/create_category.html")

@@ -1,6 +1,6 @@
 from django import forms
 
-from posts.models import Post
+from posts.models import Post, Category
 
 class PostForm(forms.ModelForm):
     class Meta:
@@ -14,3 +14,8 @@ class PostForm(forms.ModelForm):
             raise forms.ValidationError("this word is banned")
 
         return title
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ['name']

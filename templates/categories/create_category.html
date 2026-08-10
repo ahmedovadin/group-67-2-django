@@ -47,6 +47,7 @@
                       type="text"
                       name="name"
                       id="name"
+                      value="{{ form.name.value|default_if_none:'' }}"
                       class="form-control form-control-lg rounded-3"
                       placeholder="Введите наименование категории..."
                       maxlength="200"
@@ -68,6 +69,16 @@
               </a>
             </div>
           </form>
+
+          {% if form.errors %}
+          <div style="color: red;">
+            {% for field in form %}
+            {% for error in field.errors %}
+            <p>{{ field.label }}: {{ error }}</p>
+            {% endfor %}
+            {% endfor %}
+          </div>
+          {% endif %}
         </div>
       </div>
     </div>
