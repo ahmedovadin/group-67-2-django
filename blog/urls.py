@@ -20,6 +20,7 @@ from django.contrib import admin
 from django.urls import path
 
 from posts.views import hello_world, me, post_detail, post_list, create_post, category_list, create_category
+from users.views import  register, login_view, logout_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -30,6 +31,9 @@ urlpatterns = [
     path('posts/<int:id>/', post_detail, name='post_detail'),
     path('posts/create/', create_post, name='post_create'),
     path('category/create/', create_category, name='category_create'),
+    path('users/register', register, name='register'),
+    path('users/login', login_view, name='login'),
+    path('users/logout', logout_view, name='logout')
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

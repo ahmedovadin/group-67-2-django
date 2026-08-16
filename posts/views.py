@@ -1,7 +1,7 @@
 from django.http import HttpRequest
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
-
+from django.contrib.auth.decorators import login_required
 from posts.forms import PostForm, CategoryForm
 from posts.models import Post, Category
 
@@ -20,7 +20,7 @@ def me(request: HttpRequest):
     return HttpResponse(f"<h1>Hello {name}!</h1>")
 
 def post_list(request: HttpRequest):
-    posts = Post.objects.filter(is_active=True).order_by("-created_at")
+    posts = Post.objects.select_related('user').filter(is_active=True).order_by("-created_at")
 
     return render(request, "posts/posts.html", {"posts": posts})
 
@@ -29,13 +29,18 @@ def post_detail(request: HttpRequest, id: int) -> HttpResponse:
 
     return render(request, "posts/post_detail.html", {"post": post})
 
+# @login_required
 def create_post(request: HttpRequest) -> HttpResponse:
+    if request.user.is_anonymous:
+        return redirect('login')
+
     form = PostForm()
 
     if request.method.lower() == 'post': # type: ignore
         form = PostForm(request.POST, request.FILES)
 
         if form.is_valid():
+            form.instance.user = request.user
             form.instance.save()
             return redirect("post_list")
 

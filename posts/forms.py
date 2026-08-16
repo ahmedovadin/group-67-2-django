@@ -9,6 +9,8 @@ class PostForm(forms.ModelForm):
 
     def clean_title(self) -> str:
         title = self.cleaned_data["title"]
+        title += "#1"
+        self.cleaned_data['title'] = title
 
         if title == "banned word":
             raise forms.ValidationError("this word is banned")

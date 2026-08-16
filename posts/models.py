@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Category(models.Model):
     name = models.CharField()
@@ -17,6 +18,7 @@ class Post(models.Model):
     image = models.ImageField(null=True, upload_to="posts/")
     category = models.ForeignKey(Category, on_delete=models.CASCADE, null=True)
     tags = models.ManyToManyField(Tag)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 
 # Create your models here.
 # C-R-U-D
