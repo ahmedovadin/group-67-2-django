@@ -60,3 +60,9 @@ def create_category(request: HttpRequest) -> HttpResponse:
             return redirect("category_list")
 
     return render(request, "categories/create_category.html")
+
+def delete_post(request: HttpRequest, id: int) -> HttpResponse:
+    post = get_object_or_404(Post, id=id)
+    post.delete()
+    
+    return redirect("post_list")
