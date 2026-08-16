@@ -20,6 +20,9 @@ class Post(models.Model):
     tags = models.ManyToManyField(Tag)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
 
+    def get_absolute_url(self):
+            return reverse("post_detail", kwargs={"id": self.pk})
+
 # Create your models here.
 # C-R-U-D
 

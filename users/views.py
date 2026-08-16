@@ -20,20 +20,23 @@ def register (request: HttpRequest) -> HttpResponse:
     return render(request, "users/register.html", {'form': form})
 
 def login_view(request: HttpRequest) -> HttpResponse:
-    form = LoginForm(request.POST)
+    form = LoginForm()
 
-    if form.is_valid():
-        user = get_object_or_404(User, username=form.cleaned_data['username'])
+    if request.method.lower() == "post":
+        form = LoginForm(request.POST)
+
+        if form.is_valid():
+            user = get_object_or_404(User, username=form.cleaned_data['username'])
 
         if user.check_password(form.cleaned_data['password']):
-            login(request,user)
+            login(request, user)
             return redirect('post_list')
 
         form.add_error('password', forms.ValidationError('wrong password or login'))
 
-    return render(request, 'users/login.html', {'form': form})
+    return render(request, 'users/login.html', context={'form': form})
 
-def logout_view(request: HttpRequest) -> HttpResponse:
+def logout_view(request: HttpRequest):
     if request.method.lower() == "post":
         logout(request)
 

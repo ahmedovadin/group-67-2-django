@@ -2,6 +2,7 @@ from django.http import HttpRequest
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.generic import UpdateView
 from posts.forms import PostForm, CategoryForm
 from posts.models import Post, Category
 
@@ -66,3 +67,8 @@ def delete_post(request: HttpRequest, id: int) -> HttpResponse:
     post.delete()
     
     return redirect("post_list")
+
+class UpdatePostView(UpdateView):
+    model = Post
+    template_name = 'posts/update_post.html'
+    form_class = PostForm

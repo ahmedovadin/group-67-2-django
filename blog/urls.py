@@ -19,7 +19,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from posts.views import hello_world, me, post_detail, post_list, create_post, delete_post, category_list, create_category
+from posts.views import (
+    hello_world, me, post_detail, post_list, create_post, 
+    delete_post, category_list, create_category, UpdatePostView
+)
 from users.views import  register, login_view, logout_view
 
 urlpatterns = [
@@ -34,7 +37,8 @@ urlpatterns = [
     path('category/create/', create_category, name='category_create'),
     path('users/register', register, name='register'),
     path('users/login', login_view, name='login'),
-    path('users/logout', logout_view, name='logout')
+    path('users/logout', logout_view, name='logout'),
+    path("posts/<int:pk>/update", UpdatePostView.as_view(), name="edit_post"),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
