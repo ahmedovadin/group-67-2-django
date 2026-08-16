@@ -1,72 +1,115 @@
-from django.http import HttpRequest
-from django.http.response import HttpResponse
-from django.shortcuts import get_object_or_404, render, redirect
-from django.contrib.auth.decorators import login_required
-from django.views.generic import UpdateView
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import redirect, get_object_or_404
+from django.urls import reverse_lazy
+from django.views import View
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
+
 from posts.forms import PostForm, CategoryForm
 from posts.models import Post, Category
 
 # Create your views here.
 
-def hello_world(request: HttpRequest):
-    return HttpResponse("<h1>Hello World!</h1>")
+class HelloWorldView(View):
+    def get(self, request: HttpRequest) -> HttpResponse:
+        return HttpResponse("<h1>Hello World!</h1>")
+
+class MeView(View):
+    def get(self, request: HttpRequest) -> HttpResponse:
+        name = request.GET.get('name') or 'John'
+        return HttpResponse(f"<h1>Hello {name}!</h1>")
+
+class PostListView(ListView):
+    model = Post
+    template_name = "posts/posts.html"
+    context_object_name = "posts"
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('login')
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        return Post.objects.select_related('user').filter(is_active=True).order_by("-created_at")
+
+class PostDetailView(DetailView):
+    model = Post
+    template_name = "posts/post_detail.html"
+    context_object_name = "post"
+    pk_url_kwarg = "id"
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('login')
+        return super().get(request, *args, **kwargs)
 
 
-def me(request: HttpRequest):
-    name = request.GET.get('name')
+class CreatePostView(CreateView):
+    model = Post
+    form_class = PostForm
+    template_name = "posts/create_post.html"
+    success_url = reverse_lazy("post_list")
 
-    if not name:
-        name = 'John'
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
-    return HttpResponse(f"<h1>Hello {name}!</h1>")
+    def post(self, request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('login')
+        return super().post(request, *args, **kwargs)
 
-def post_list(request: HttpRequest):
-    posts = Post.objects.select_related('user').filter(is_active=True).order_by("-created_at")
+    def form_valid(self, form):
+        form.instance.user = self.request.user
+        return super().form_valid(form)
 
-    return render(request, "posts/posts.html", {"posts": posts})
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["categories"] = Category.objects.all()
+        return context
 
-def post_detail(request: HttpRequest, id: int) -> HttpResponse:
-    post = get_object_or_404(Post, id=id)
+class CategoryListView(ListView):
+    model = Category
+    template_name = "categories/categories.html"
+    context_object_name = "categories"
 
-    return render(request, "posts/post_detail.html", {"post": post})
+    def get(self, request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('login')
+        return super().get(request, *args, **kwargs)
 
-# @login_required
-def create_post(request: HttpRequest) -> HttpResponse:
-    if request.user.is_anonymous:
-        return redirect('login')
+    def get_queryset(self):
+        return Category.objects.all().order_by("created_at")
 
-    form = PostForm()
 
-    if request.method.lower() == 'post': # type: ignore
-        form = PostForm(request.POST, request.FILES)
+class CreateCategoryView(CreateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = "categories/create_category.html"
+    success_url = reverse_lazy("category_list")
 
-        if form.is_valid():
-            form.instance.user = request.user
-            form.instance.save()
-            return redirect("post_list")
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
-    categories = Category.objects.all()
+    def post(self, request, *args, **kwargs):
+        if request.user.is_anonymous:
+            return redirect('login')
+        return super().post(request, *args, **kwargs)
 
-    return render(request, "posts/create_post.html", context={"categories": categories, "form": form})
+class DeletePostView(View):
+    def get(self, request, id):
+        if request.user.is_anonymous:
+            return redirect('login')
+        post = get_object_or_404(Post, id=id)
+        post.delete()
+        return redirect('post_list')
 
-def category_list(request: HttpRequest):
-    categories = Category.objects.all().order_by("created_at")
-    return render(request, "categories/categories.html", {"categories": categories})
-
-def create_category(request: HttpRequest) -> HttpResponse:
-    if request.method.lower() == 'post':
-        form = CategoryForm(request.POST)
-        if form.is_valid():
-            form.instance.save()
-            return redirect("category_list")
-
-    return render(request, "categories/create_category.html")
-
-def delete_post(request: HttpRequest, id: int) -> HttpResponse:
-    post = get_object_or_404(Post, id=id)
-    post.delete()
-    
-    return redirect("post_list")
+    def post(self, request, id):
+        return self.get(request, id)
 
 class UpdatePostView(UpdateView):
     model = Post

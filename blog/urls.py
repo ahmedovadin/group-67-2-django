@@ -20,25 +20,32 @@ from django.contrib import admin
 from django.urls import path
 
 from posts.views import (
-    hello_world, me, post_detail, post_list, create_post, 
-    delete_post, category_list, create_category, UpdatePostView
+    HelloWorldView,
+    MeView,
+    PostListView,
+    PostDetailView,
+    CreatePostView,
+    UpdatePostView,
+    DeletePostView,
+    CategoryListView,
+    CreateCategoryView,
 )
-from users.views import  register, login_view, logout_view
+from users.views import RegisterView, LoginView, LogoutView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('hello/', hello_world),
-    path('me/', me),
-    path('posts/', post_list, name='post_list'),
-    path('categories/', category_list, name='category_list'),
-    path('posts/<int:id>/', post_detail, name='post_detail'),
-    path('posts/create/', create_post, name='post_create'),
-    path('posts/delete/<int:id>/', delete_post, name='post_delete'),
-    path('category/create/', create_category, name='category_create'),
-    path('users/register', register, name='register'),
-    path('users/login', login_view, name='login'),
-    path('users/logout', logout_view, name='logout'),
-    path("posts/<int:pk>/update", UpdatePostView.as_view(), name="edit_post"),
+    path('hello/', HelloWorldView.as_view(), name='hello_world'),
+    path('me/', MeView.as_view()),
+    path('posts/', PostListView.as_view(), name='post_list'),
+    path('categories/', CategoryListView.as_view(), name='category_list'),
+    path('posts/<int:id>/', PostDetailView.as_view(), name='post_detail'),
+    path('posts/create/', CreatePostView.as_view(), name='post_create'),
+    path('posts/delete/<int:id>/', DeletePostView.as_view(), name='post_delete'),
+    path('category/create/', CreateCategoryView.as_view(), name='category_create'),
+    path('users/register', RegisterView.as_view(), name='register'),
+    path('users/login',  LoginView.as_view(), name='login'),
+    path('users/logout', LogoutView.as_view(), name='logout'),
+    path("posts/<int:pk>/update", UpdatePostView.as_view(), name="edit_post")
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
